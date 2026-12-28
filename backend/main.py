@@ -1,0 +1,87 @@
+"""FastAPI server exposing GSTIN lookup endpoints powered by Playwright."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
+
+from scraper import lookup_gstin
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+INDEX_HTML_PATH = BASE_DIR / "index.html"
+
+app = FastAPI(
+    title="GSTIN Legal Name Scraper API",
+    description="Scrapes Legal Name from GSTZen public GSTIN validator using Playwright.",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class LookupRequest(BaseModel):
+    """Request body for GSTIN lookup."""
+
+    gstin: str = Field(..., min_length=1, description="15-character GSTIN (or list)")
+    headless: bool | None = Field(
+        default=None,
+        description="Optional override for browser headless mode",
+    )
+
+
+async def _execute_lookup(gstin: str, headless: bool | None = None) -> dict[str, Any]:
+    """Run synchronous Playwright scraper safely inside a worker thread."""
+    cleaned = gstin.strip()
+    if not cleaned:
+        raise HTTPException(status_code=400, detail="GSTIN cannot be empty.")
+
+    try:
+        return await run_in_threadpool(lookup_gstin, cleaned, headless)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Failed to scrape GSTZen: {exc}",
+        ) from exc
+
+
+@app.get("/", include_in_schema=False)
+def serve_frontend() -> FileResponse:
+    """Serve the root index.html page."""
+    if not INDEX_HTML_PATH.exists():
+        raise HTTPException(status_code=404, detail="index.html not found.")
+    return FileResponse(INDEX_HTML_PATH)
+
+
+@app.get("/health")
+def health_check() -> dict[str, str]:
+    """Simple health probe for the frontend status indicator."""
+    return {"status": "ok"}
+
+
+@app.post("/api/lookup")
+async def lookup_post(payload: LookupRequest) -> dict[str, Any]:
+    """Look up GSTIN legal name via POST JSON payload."""
+    return await _execute_lookup(payload.gstin, payload.headless)
+
+
+@app.get("/api/lookup")
+async def lookup_get(
+    gstin: str = Query(..., min_length=1, description="15-character GSTIN"),
+    headless: bool | None = Query(default=None),
+) -> dict[str, Any]:
+    """Look up GSTIN legal name via GET query parameter."""
+    return await _execute_lookup(gstin, headless)
