@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GSTIN Legal Name Scraper</title>
+    <title>GSTIN Legal Name Search</title>
     <style>
         :root {
             --bg: #f4f6fb;
@@ -24,9 +24,6 @@
             --error-bg: #fef2f2;
             --error-border: #fecaca;
             --error-text: #991b1b;
-            --warn-bg: #fffbeb;
-            --warn-border: #fde68a;
-            --warn-text: #92400e;
             --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
             --radius: 14px;
         }
@@ -45,11 +42,11 @@
             color: var(--text);
             min-height: 100vh;
             line-height: 1.5;
-            padding: 32px 16px 56px;
+            padding: 36px 16px 56px;
         }
 
         .container {
-            max-width: 780px;
+            max-width: 720px;
             margin: 0 auto;
         }
 
@@ -197,52 +194,6 @@
             cursor: not-allowed;
         }
 
-        .controls-bar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-top: 14px;
-        }
-
-        .sample-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            font-size: 0.84rem;
-            color: var(--text-subtle);
-        }
-
-        .chip-btn {
-            border: 1px solid var(--border);
-            background: var(--surface-muted);
-            color: var(--text);
-            border-radius: 999px;
-            padding: 4px 11px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: background 0.15s ease, border-color 0.15s ease;
-        }
-
-        .chip-btn:hover {
-            background: var(--primary-soft);
-            border-color: #93c5fd;
-            color: var(--primary);
-        }
-
-        .toggle-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 0.84rem;
-            color: var(--text-muted);
-            cursor: pointer;
-            user-select: none;
-        }
-
         .loader-box {
             display: none;
             align-items: center;
@@ -330,12 +281,6 @@
             text-transform: uppercase;
             color: var(--text-subtle);
             margin: 0;
-        }
-
-        .badges {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
         }
 
         .badge {
@@ -464,61 +409,6 @@
         .mono {
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         }
-
-        .history-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .history-header h2 {
-            margin: 0;
-            font-size: 1rem;
-            font-weight: 700;
-        }
-
-        .link-btn {
-            background: none;
-            border: none;
-            color: var(--text-subtle);
-            font-size: 0.82rem;
-            cursor: pointer;
-            padding: 4px 6px;
-        }
-
-        .link-btn:hover {
-            color: var(--error-text);
-        }
-
-        .history-list {
-            display: grid;
-            gap: 8px;
-        }
-
-        .history-item {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: var(--surface-muted);
-            cursor: pointer;
-            transition: border-color 0.15s ease;
-        }
-
-        .history-item:hover {
-            border-color: #93c5fd;
-        }
-
-        .empty-history {
-            color: var(--text-subtle);
-            font-size: 0.88rem;
-            margin: 0;
-        }
     </style>
 </head>
 
@@ -526,8 +416,8 @@
     <div class="container">
         <header class="header">
             <div class="title-group">
-                <h1>GSTIN Legal Name Scraper</h1>
-                <p>Powered by FastAPI + Playwright scraping <span class="mono">my.gstzen.in</span></p>
+                <h1>GSTIN Legal Name Search</h1>
+                <p>Enter a GSTIN number to fetch its registered Legal Name</p>
             </div>
             <div id="backendStatus" class="status-pill" title="Backend connection status">
                 <span class="status-dot"></span>
@@ -538,35 +428,28 @@
         <section class="card">
             <form id="lookupForm">
                 <label class="field-label" for="gstinInput">
-                    <span>Enter GSTIN Number</span>
-                    <span class="field-hint">15-character GSTIN (or comma/space separated)</span>
+                    <span>GSTIN Number</span>
+                    <span class="field-hint">15-character GSTIN</span>
                 </label>
                 <div class="search-row">
-                    <input id="gstinInput" class="gstin-input" type="text" placeholder="e.g. 24AAXFT8617P1Z2"
-                        autocomplete="off" spellcheck="false" required />
+                    <input
+                        id="gstinInput"
+                        class="gstin-input"
+                        type="text"
+                        placeholder="e.g. 24AAXFT8617P1Z2"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                    />
                     <button id="submitBtn" class="btn-primary" type="submit">
                         Search Legal Name
                     </button>
-                </div>
-
-                <div class="controls-bar">
-                    <div class="sample-group">
-                        <span>Sample:</span>
-                        <button type="button" class="chip-btn" data-gstin="24AAXFT8617P1Z2">
-                            24AAXFT8617P1Z2
-                        </button>
-                    </div>
-
-                    <label class="toggle-label">
-                        <input id="visibleBrowserToggle" type="checkbox" />
-                        <span>Show Playwright browser window</span>
-                    </label>
                 </div>
             </form>
 
             <div id="loaderBox" class="loader-box" role="status" aria-live="polite">
                 <span class="spinner"></span>
-                <span id="loaderText">Opening GSTZen, closing ad popup, and scraping legal name...</span>
+                <span id="loaderText">Searching GSTIN legal name...</span>
             </div>
 
             <div id="errorAlert" class="alert error" role="alert"></div>
@@ -574,11 +457,8 @@
 
         <section id="resultCard" class="card result-card">
             <div class="result-header">
-                <h2 class="result-title">Scraped GSTIN Result</h2>
-                <div class="badges">
-                    <span id="formatBadge" class="badge">Format: —</span>
-                    <span id="adBadge" class="badge">Ad Popup: —</span>
-                </div>
+                <h2 class="result-title">GSTIN Result</h2>
+                <span id="formatBadge" class="badge">Format: —</span>
             </div>
 
             <div class="legal-name-box">
@@ -611,29 +491,18 @@
                 <tbody id="resultsTableBody"></tbody>
             </table>
         </section>
-
-        <section class="card">
-            <div class="history-header">
-                <h2>Recent Lookups</h2>
-                <button id="clearHistoryBtn" class="link-btn" type="button">Clear</button>
-            </div>
-            <div id="historyList" class="history-list"></div>
-        </section>
     </div>
 
     <script>
         const API_BASE =
             window.location.protocol === "file:" ||
-                !["8000"].includes(window.location.port)
+            !["8000"].includes(window.location.port)
                 ? "http://127.0.0.1:8000"
                 : "";
-
-        const HISTORY_KEY = "gstin_scraper_history_v1";
 
         const form = document.getElementById("lookupForm");
         const gstinInput = document.getElementById("gstinInput");
         const submitBtn = document.getElementById("submitBtn");
-        const visibleBrowserToggle = document.getElementById("visibleBrowserToggle");
         const loaderBox = document.getElementById("loaderBox");
         const loaderText = document.getElementById("loaderText");
         const errorAlert = document.getElementById("errorAlert");
@@ -642,13 +511,10 @@
         const gstinMeta = document.getElementById("gstinMeta");
         const durationMeta = document.getElementById("durationMeta");
         const formatBadge = document.getElementById("formatBadge");
-        const adBadge = document.getElementById("adBadge");
         const resultsTableBody = document.getElementById("resultsTableBody");
         const copyBtn = document.getElementById("copyBtn");
         const backendStatus = document.getElementById("backendStatus");
         const backendStatusText = document.getElementById("backendStatusText");
-        const historyList = document.getElementById("historyList");
-        const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 
         let timerInterval = null;
 
@@ -678,11 +544,10 @@
             if (isLoading) {
                 const start = Date.now();
                 loaderBox.classList.add("active");
-                loaderText.textContent =
-                    "Opening GSTZen, closing ad popup, and scraping Legal Name... (0.0s)";
+                loaderText.textContent = "Searching GSTIN legal name... (0.0s)";
                 timerInterval = setInterval(() => {
                     const secs = ((Date.now() - start) / 1000).toFixed(1);
-                    loaderText.textContent = `Opening GSTZen, closing ad popup, and scraping Legal Name... (${secs}s)`;
+                    loaderText.textContent = `Searching GSTIN legal name... (${secs}s)`;
                 }, 100);
             } else {
                 clearInterval(timerInterval);
@@ -701,42 +566,6 @@
             errorAlert.innerHTML = "";
         }
 
-        function saveHistory(entry) {
-            const existing = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-            const filtered = existing.filter((item) => item.gstin !== entry.gstin);
-            const updated = [entry, ...filtered].slice(0, 8);
-            localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-            renderHistory();
-        }
-
-        function renderHistory() {
-            const items = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-            if (!items.length) {
-                historyList.innerHTML = `<p class="empty-history">No lookups yet. Try searching <span class="mono">24AAXFT8617P1Z2</span>.</p>`;
-                return;
-            }
-
-            historyList.innerHTML = items
-                .map(
-                    (item) => `
-          <div class="history-item" data-gstin="${escapeHtml(item.gstin)}">
-            <div>
-              <strong class="mono">${escapeHtml(item.gstin)}</strong>
-              <div style="font-size:0.86rem;color:var(--text-muted);">${escapeHtml(item.legal_name)}</div>
-            </div>
-            <span class="badge ${item.format_check.toLowerCase() === "valid" ? "valid" : "invalid"}">${escapeHtml(item.format_check)}</span>
-          </div>`
-                )
-                .join("");
-
-            historyList.querySelectorAll(".history-item").forEach((el) => {
-                el.addEventListener("click", () => {
-                    gstinInput.value = el.getAttribute("data-gstin") || "";
-                    form.requestSubmit();
-                });
-            });
-        }
-
         function renderResult(data, elapsedSec) {
             resultCard.classList.add("active");
             legalNameValue.textContent = data.legal_name || "Not available";
@@ -746,11 +575,6 @@
             const isValid = (data.format_check || "").toLowerCase() === "valid";
             formatBadge.className = `badge ${isValid ? "valid" : "invalid"}`;
             formatBadge.textContent = `Format: ${data.format_check || "Unknown"}`;
-
-            adBadge.className = `badge ${data.ad_closed ? "valid" : ""}`;
-            adBadge.textContent = data.ad_closed
-                ? "Ad Popup: Closed"
-                : "Ad Popup: None shown";
 
             const rows = Array.isArray(data.results) ? data.results : [];
             resultsTableBody.innerHTML = rows
@@ -775,13 +599,6 @@
             }
         });
 
-        document.querySelectorAll("[data-gstin]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                gstinInput.value = btn.getAttribute("data-gstin") || "";
-                gstinInput.focus();
-            });
-        });
-
         copyBtn.addEventListener("click", async () => {
             const text = legalNameValue.textContent.trim();
             if (!text || text === "—") return;
@@ -791,11 +608,6 @@
             setTimeout(() => {
                 copyBtn.textContent = prev;
             }, 1400);
-        });
-
-        clearHistoryBtn.addEventListener("click", () => {
-            localStorage.removeItem(HISTORY_KEY);
-            renderHistory();
         });
 
         form.addEventListener("submit", async (event) => {
@@ -815,10 +627,7 @@
                 const response = await fetch(`${API_BASE}/api/lookup`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        gstin: rawGstin,
-                        headless: !visibleBrowserToggle.checked,
-                    }),
+                    body: JSON.stringify({ gstin: rawGstin }),
                 });
 
                 const payload = await response.json().catch(() => ({}));
@@ -836,11 +645,6 @@
                 }
 
                 renderResult(payload, elapsedSec);
-                saveHistory({
-                    gstin: payload.gstin,
-                    legal_name: payload.legal_name,
-                    format_check: payload.format_check,
-                });
                 checkBackendHealth();
             } catch (err) {
                 const msg = err?.message || "Unexpected error";
@@ -858,7 +662,6 @@
         });
 
         checkBackendHealth();
-        renderHistory();
     </script>
 </body>
 
