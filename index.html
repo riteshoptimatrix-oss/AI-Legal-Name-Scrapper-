@@ -432,15 +432,8 @@
                     <span class="field-hint">15-character GSTIN</span>
                 </label>
                 <div class="search-row">
-                    <input
-                        id="gstinInput"
-                        class="gstin-input"
-                        type="text"
-                        placeholder="e.g. 24AAXFT8617P1Z2"
-                        autocomplete="off"
-                        spellcheck="false"
-                        required
-                    />
+                    <input id="gstinInput" class="gstin-input" type="text" placeholder="e.g. 24AAXFT8617P1Z2"
+                        autocomplete="off" spellcheck="false" required />
                     <button id="submitBtn" class="btn-primary" type="submit">
                         Search Legal Name
                     </button>
@@ -496,7 +489,7 @@
     <script>
         const API_BASE =
             window.location.protocol === "file:" ||
-            !["8000"].includes(window.location.port)
+                !["8000"].includes(window.location.port)
                 ? "http://127.0.0.1:8000"
                 : "";
 

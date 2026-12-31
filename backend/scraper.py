@@ -12,7 +12,7 @@ from typing import Any
 
 from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, sync_playwright
 
-GSTZEN_URL = "https://my.gstzen.in/p/gstin-validator/home/free/"
+GSTZEN_URL = ""
 GSTZEN_VALIDATE_API = "https://my.gstzen.in/api/v1/publicutil/gstin-validator/validate"
 
 # Default headless mode; set PLAYWRIGHT_HEADLESS=false to watch the browser visually.
