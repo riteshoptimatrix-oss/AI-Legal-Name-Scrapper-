@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GSTIN Legal Name Search</title>
+    <title>GSTIN Legal Name Search — Single &amp; Bulk</title>
     <style>
         :root {
             --bg: #f4f6fb;
@@ -24,6 +24,9 @@
             --error-bg: #fef2f2;
             --error-border: #fecaca;
             --error-text: #991b1b;
+            --warn-bg: #fffbeb;
+            --warn-border: #fde68a;
+            --warn-text: #92400e;
             --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
             --radius: 14px;
         }
@@ -42,11 +45,11 @@
             color: var(--text);
             min-height: 100vh;
             line-height: 1.5;
-            padding: 36px 16px 56px;
+            padding: 32px 16px 56px;
         }
 
         .container {
-            max-width: 720px;
+            max-width: 920px;
             margin: 0 auto;
         }
 
@@ -61,7 +64,7 @@
 
         .title-group h1 {
             margin: 0 0 6px;
-            font-size: 1.75rem;
+            font-size: 1.85rem;
             font-weight: 750;
             letter-spacing: -0.02em;
         }
@@ -123,9 +126,11 @@
 
         .field-label {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.88rem;
+            gap: 8px;
+            font-size: 0.9rem;
             font-weight: 600;
             margin-bottom: 8px;
             color: var(--text);
@@ -137,31 +142,86 @@
             color: var(--text-subtle);
         }
 
-        .search-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .gstin-input {
-            flex: 1;
-            min-width: 240px;
-            padding: 13px 16px;
+        .gstin-textarea {
+            width: 100%;
+            min-height: 126px;
+            padding: 14px 16px;
             border: 1.5px solid var(--border-strong);
             border-radius: 10px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 1.05rem;
-            letter-spacing: 0.06em;
+            font-size: 0.98rem;
+            line-height: 1.55;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
             color: var(--text);
             background: var(--surface);
+            resize: vertical;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
-        .gstin-input:focus {
+        .gstin-textarea:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+        }
+
+        .gstin-textarea::placeholder {
+            text-transform: none;
+            letter-spacing: normal;
+            color: #94a3b8;
+        }
+
+        .input-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .input-meta-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stats-bar {
+            display: none;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 12px 0 4px;
+            margin-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stats-bar.active {
+            display: flex;
+        }
+
+        .stat-block {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-num {
+            font-size: 1.2rem;
+            font-weight: 750;
+            line-height: 1.2;
+        }
+
+        .stat-num.valid {
+            color: #059669;
+        }
+
+        .stat-num.invalid {
+            color: #dc2626;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-subtle);
         }
 
         .btn-primary {
@@ -169,12 +229,12 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            padding: 13px 22px;
+            padding: 12px 22px;
             border: none;
             border-radius: 10px;
             background: var(--primary);
             color: #ffffff;
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.15s ease, transform 0.08s ease;
@@ -190,15 +250,59 @@
         }
 
         .btn-primary:disabled {
-            opacity: 0.65;
+            opacity: 0.6;
             cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--surface-muted);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-export {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 8px;
+            background: #059669;
+            color: #ffffff;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-export:hover:not(:disabled) {
+            background: #047857;
         }
 
         .loader-box {
             display: none;
             align-items: center;
             gap: 12px;
-            margin-top: 18px;
+            margin-top: 16px;
             padding: 14px 16px;
             border-radius: 10px;
             background: var(--primary-soft);
@@ -229,7 +333,7 @@
 
         .alert {
             display: none;
-            margin-top: 18px;
+            margin-top: 16px;
             padding: 14px 16px;
             border-radius: 10px;
             font-size: 0.92rem;
@@ -243,6 +347,12 @@
             background: var(--error-bg);
             border: 1px solid var(--error-border);
             color: var(--error-text);
+        }
+
+        .alert.warn {
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
         }
 
         .alert code {
@@ -268,19 +378,30 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 12px;
             padding-bottom: 14px;
             border-bottom: 1px solid var(--border);
             margin-bottom: 16px;
         }
 
-        .result-title {
-            font-size: 0.82rem;
+        .result-summary-title {
+            font-size: 1.05rem;
             font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: var(--text-subtle);
+            color: var(--text);
             margin: 0;
+        }
+
+        .result-summary-sub {
+            font-size: 0.82rem;
+            color: var(--text-subtle);
+            margin-top: 2px;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
         }
 
         .badge {
@@ -308,6 +429,15 @@
             color: var(--error-text);
         }
 
+        .single-highlight {
+            display: none;
+            margin-bottom: 18px;
+        }
+
+        .single-highlight.active {
+            display: block;
+        }
+
         .legal-name-box {
             display: flex;
             flex-wrap: wrap;
@@ -318,7 +448,7 @@
             border-radius: 10px;
             background: var(--surface-muted);
             border: 1px solid var(--border);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .legal-name-label {
@@ -331,32 +461,16 @@
         }
 
         .legal-name-value {
-            font-size: 1.35rem;
+            font-size: 1.3rem;
             font-weight: 750;
             color: var(--text);
             word-break: break-word;
-        }
-
-        .copy-btn {
-            padding: 8px 14px;
-            border-radius: 8px;
-            border: 1px solid var(--border-strong);
-            background: var(--surface);
-            color: var(--text);
-            font-size: 0.84rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .copy-btn:hover {
-            background: var(--surface-muted);
         }
 
         .meta-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 12px;
-            margin-bottom: 18px;
         }
 
         .meta-item {
@@ -379,13 +493,70 @@
             word-break: break-all;
         }
 
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .toolbar-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-input {
+            padding: 8px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            font-size: 0.86rem;
+            min-width: 220px;
+            color: var(--text);
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .filter-tabs {
+            display: inline-flex;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--surface-muted);
+        }
+
+        .filter-tab {
+            border: none;
+            background: transparent;
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .filter-tab.active {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.9rem;
-            overflow: hidden;
-            border-radius: 10px;
-            border: 1px solid var(--border);
+            font-size: 0.88rem;
         }
 
         th,
@@ -399,7 +570,8 @@
             background: var(--surface-muted);
             font-weight: 600;
             color: var(--text-muted);
-            font-size: 0.82rem;
+            font-size: 0.8rem;
+            white-space: nowrap;
         }
 
         tr:last-child td {
@@ -409,6 +581,37 @@
         .mono {
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         }
+
+        .row-copy-btn {
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .row-copy-btn:hover {
+            background: var(--surface-muted);
+            color: var(--text);
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 14px;
+            font-size: 0.84rem;
+            color: var(--text-subtle);
+        }
+
+        .pagination-btns {
+            display: flex;
+            gap: 8px;
+        }
     </style>
 </head>
 
@@ -417,7 +620,7 @@
         <header class="header">
             <div class="title-group">
                 <h1>GSTIN Legal Name Search</h1>
-                <p>Enter a GSTIN number to fetch its registered Legal Name</p>
+                <p>Look up Legal Name for a single GSTIN or a bulk list (up to 500 at once)</p>
             </div>
             <div id="backendStatus" class="status-pill" title="Backend connection status">
                 <span class="status-dot"></span>
@@ -428,14 +631,36 @@
         <section class="card">
             <form id="lookupForm">
                 <label class="field-label" for="gstinInput">
-                    <span>GSTIN Number</span>
-                    <span class="field-hint">15-character GSTIN</span>
+                    <span>Paste your GSTINs</span>
+                    <span class="field-hint">Single or bulk • one per line, or separated by commas / spaces (up to 500)</span>
                 </label>
-                <div class="search-row">
-                    <input id="gstinInput" class="gstin-input" type="text" placeholder="e.g. 24AAXFT8617P1Z2"
-                        autocomplete="off" spellcheck="false" required />
+
+                <textarea id="gstinInput" class="gstin-textarea"
+                    placeholder="29AAFCC9980MZZT&#10;24AAXFT8617P1Z2&#10;...single GSTIN, or paste multiple one per line or separated by commas"
+                    autocomplete="off" spellcheck="false"></textarea>
+
+                <div id="statsBar" class="stats-bar">
+                    <div class="stat-block">
+                        <span id="statPasted" class="stat-num">0</span>
+                        <span class="stat-label">pasted</span>
+                    </div>
+                    <div class="stat-block">
+                        <span id="statUniqueValid" class="stat-num valid">0</span>
+                        <span class="stat-label">unique &amp; valid format</span>
+                    </div>
+                    <div id="statInvalidBlock" class="stat-block" style="display: none;">
+                        <span id="statInvalid" class="stat-num invalid">0</span>
+                        <span class="stat-label">invalid format</span>
+                    </div>
+                </div>
+
+                <div class="input-footer">
+                    <div class="input-meta-left">
+                        <button id="clearBtn" class="btn-secondary" type="button">Clear</button>
+                        <span class="field-hint">Supports 1 to 500 GSTINs per lookup</span>
+                    </div>
                     <button id="submitBtn" class="btn-primary" type="submit">
-                        Search Legal Name
+                        Look up details
                     </button>
                 </div>
             </form>
@@ -450,66 +675,140 @@
 
         <section id="resultCard" class="card result-card">
             <div class="result-header">
-                <h2 class="result-title">GSTIN Result</h2>
-                <span id="formatBadge" class="badge">Format: —</span>
-            </div>
-
-            <div class="legal-name-box">
                 <div>
-                    <div class="legal-name-label">Legal Name</div>
-                    <div id="legalNameValue" class="legal-name-value">—</div>
+                    <h2 id="resultSummaryTitle" class="result-summary-title">GSTIN Results</h2>
+                    <div id="resultSummarySub" class="result-summary-sub">—</div>
                 </div>
-                <button id="copyBtn" class="copy-btn" type="button">Copy Name</button>
-            </div>
-
-            <div class="meta-grid">
-                <div class="meta-item">
-                    <div class="k">GSTIN</div>
-                    <div id="gstinMeta" class="v">—</div>
-                </div>
-                <div class="meta-item">
-                    <div class="k">Response Time</div>
-                    <div id="durationMeta" class="v">—</div>
+                <div class="result-actions">
+                    <span id="durationBadge" class="badge">Time: —</span>
+                    <button id="startAgainBtn" class="btn-secondary" type="button">Start again</button>
+                    <button id="copyValidBtn" class="btn-secondary" type="button">Copy All</button>
+                    <button id="exportCsvBtn" class="btn-export" type="button">Export CSV</button>
                 </div>
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>GSTIN</th>
-                        <th>Legal Name</th>
-                        <th>Format Check</th>
-                    </tr>
-                </thead>
-                <tbody id="resultsTableBody"></tbody>
-            </table>
+            <div id="singleHighlight" class="single-highlight">
+                <div class="legal-name-box">
+                    <div>
+                        <div class="legal-name-label">Legal Name</div>
+                        <div id="legalNameValue" class="legal-name-value">—</div>
+                    </div>
+                    <button id="copyBtn" class="btn-secondary" type="button">Copy Name</button>
+                </div>
+
+                <div class="meta-grid">
+                    <div class="meta-item">
+                        <div class="k">GSTIN</div>
+                        <div id="gstinMeta" class="v">—</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="k">Format Check</div>
+                        <div id="formatMeta" class="v">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bulkToolbar" class="toolbar">
+                <div class="toolbar-left">
+                    <input id="filterInput" class="filter-input" type="text"
+                        placeholder="Filter GSTIN or Legal Name..." />
+                    <div class="filter-tabs" role="tablist">
+                        <button type="button" class="filter-tab active" data-filter="all">All</button>
+                        <button type="button" class="filter-tab" data-filter="valid">Valid</button>
+                        <button type="button" class="filter-tab" data-filter="invalid">Invalid</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>GSTIN</th>
+                            <th>Legal Name</th>
+                            <th>Format Check</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody"></tbody>
+                </table>
+            </div>
+
+            <div id="paginationBar" class="pagination" style="display: none;">
+                <span id="pageInfo">Showing 1-25 of 50</span>
+                <div class="pagination-btns">
+                    <button id="prevPageBtn" class="btn-secondary" type="button">Previous</button>
+                    <button id="nextPageBtn" class="btn-secondary" type="button">Next</button>
+                </div>
+            </div>
         </section>
     </div>
 
     <script>
-        const API_BASE =
-            window.location.protocol === "file:" ||
-                !["8000"].includes(window.location.port)
-                ? "http://127.0.0.1:8000"
-                : "";
+        const BACKEND_PORT = "6141";
+        const PAGE_SIZE = 25;
+        const GSTIN_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+
+        const API_BASE = (() => {
+            const params = new URLSearchParams(window.location.search);
+            const override = params.get("api");
+            if (override) return override.replace(/\/+$/, "");
+            if (window.location.protocol === "file:") {
+                return `http://127.0.0.1:${BACKEND_PORT}`;
+            }
+            if (window.location.port === BACKEND_PORT) {
+                return "";
+            }
+            return `${window.location.protocol}//${window.location.hostname}:${BACKEND_PORT}`;
+        })();
 
         const form = document.getElementById("lookupForm");
         const gstinInput = document.getElementById("gstinInput");
+        const clearBtn = document.getElementById("clearBtn");
         const submitBtn = document.getElementById("submitBtn");
+        const statsBar = document.getElementById("statsBar");
+        const statPasted = document.getElementById("statPasted");
+        const statUniqueValid = document.getElementById("statUniqueValid");
+        const statInvalidBlock = document.getElementById("statInvalidBlock");
+        const statInvalid = document.getElementById("statInvalid");
+
         const loaderBox = document.getElementById("loaderBox");
         const loaderText = document.getElementById("loaderText");
         const errorAlert = document.getElementById("errorAlert");
+
         const resultCard = document.getElementById("resultCard");
+        const resultSummaryTitle = document.getElementById("resultSummaryTitle");
+        const resultSummarySub = document.getElementById("resultSummarySub");
+        const durationBadge = document.getElementById("durationBadge");
+        const startAgainBtn = document.getElementById("startAgainBtn");
+        const copyValidBtn = document.getElementById("copyValidBtn");
+        const exportCsvBtn = document.getElementById("exportCsvBtn");
+
+        const singleHighlight = document.getElementById("singleHighlight");
         const legalNameValue = document.getElementById("legalNameValue");
         const gstinMeta = document.getElementById("gstinMeta");
-        const durationMeta = document.getElementById("durationMeta");
-        const formatBadge = document.getElementById("formatBadge");
-        const resultsTableBody = document.getElementById("resultsTableBody");
+        const formatMeta = document.getElementById("formatMeta");
         const copyBtn = document.getElementById("copyBtn");
+
+        const bulkToolbar = document.getElementById("bulkToolbar");
+        const filterInput = document.getElementById("filterInput");
+        const filterTabs = document.querySelectorAll(".filter-tab");
+        const resultsTableBody = document.getElementById("resultsTableBody");
+
+        const paginationBar = document.getElementById("paginationBar");
+        const pageInfo = document.getElementById("pageInfo");
+        const prevPageBtn = document.getElementById("prevPageBtn");
+        const nextPageBtn = document.getElementById("nextPageBtn");
+
         const backendStatus = document.getElementById("backendStatus");
         const backendStatusText = document.getElementById("backendStatusText");
 
         let timerInterval = null;
+        let allRows = [];
+        let activeFilter = "all";
+        let currentPage = 1;
 
         function escapeHtml(value) {
             return String(value ?? "")
@@ -520,27 +819,97 @@
                 .replace(/'/g, "&#39;");
         }
 
+        function isValidGstinFormat(gstin) {
+            if (!GSTIN_REGEX.test(gstin)) return false;
+            let total = 0;
+            for (let i = 0; i < 14; i++) {
+                const val = GSTIN_CHARSET.indexOf(gstin[i]);
+                if (val === -1) return false;
+                const factor = i % 2 === 1 ? 2 : 1;
+                const prod = val * factor;
+                total += Math.floor(prod / 36) + (prod % 36);
+            }
+            const check = (36 - (total % 36)) % 36;
+            return GSTIN_CHARSET[check] === gstin[14];
+        }
+
+        function parseInputTokens(rawText) {
+            const tokens = rawText
+                .toUpperCase()
+                .split(/[\s,;]+/)
+                .map((t) => t.trim())
+                .filter(Boolean);
+
+            const seen = new Set();
+            const unique = [];
+            for (const tok of tokens) {
+                if (!seen.has(tok)) {
+                    seen.add(tok);
+                    unique.push(tok);
+                }
+            }
+            const validUnique = unique.filter(isValidGstinFormat);
+            const invalidUnique = unique.filter((t) => !isValidGstinFormat(t));
+
+            return {
+                pastedCount: tokens.length,
+                unique,
+                validUnique,
+                invalidUnique,
+            };
+        }
+
+        function updateInputStats() {
+            const parsed = parseInputTokens(gstinInput.value);
+            if (parsed.pastedCount === 0) {
+                statsBar.classList.remove("active");
+                submitBtn.textContent = "Look up details";
+                return parsed;
+            }
+
+            statsBar.classList.add("active");
+            statPasted.textContent = parsed.pastedCount;
+            statUniqueValid.textContent = parsed.validUnique.length;
+
+            if (parsed.invalidUnique.length > 0) {
+                statInvalidBlock.style.display = "flex";
+                statInvalid.textContent = parsed.invalidUnique.length;
+            } else {
+                statInvalidBlock.style.display = "none";
+            }
+
+            const count = parsed.unique.length;
+            submitBtn.textContent =
+                count === 1 ? "Look up 1 GSTIN →" : `Look up ${count} GSTINs →`;
+            return parsed;
+        }
+
         async function checkBackendHealth() {
             try {
                 const res = await fetch(`${API_BASE}/health`);
                 if (!res.ok) throw new Error("Unhealthy");
                 backendStatus.className = "status-pill online";
-                backendStatusText.textContent = "Backend: Online";
+                backendStatusText.textContent = `Backend: Online (:${BACKEND_PORT})`;
             } catch {
                 backendStatus.className = "status-pill offline";
-                backendStatusText.textContent = "Backend: Offline (port 8000)";
+                backendStatusText.textContent = `Backend: Offline (port ${BACKEND_PORT})`;
             }
         }
 
-        function setLoading(isLoading) {
+        function setLoading(isLoading, count = 1) {
             submitBtn.disabled = isLoading;
+            clearBtn.disabled = isLoading;
             if (isLoading) {
                 const start = Date.now();
+                const label =
+                    count > 1
+                        ? `Looking up ${count} GSTINs...`
+                        : "Searching GSTIN legal name...";
                 loaderBox.classList.add("active");
-                loaderText.textContent = "Searching GSTIN legal name... (0.0s)";
+                loaderText.textContent = `${label} (0.0s)`;
                 timerInterval = setInterval(() => {
                     const secs = ((Date.now() - start) / 1000).toFixed(1);
-                    loaderText.textContent = `Searching GSTIN legal name... (${secs}s)`;
+                    loaderText.textContent = `${label} (${secs}s)`;
                 }, 100);
             } else {
                 clearInterval(timerInterval);
@@ -559,29 +928,117 @@
             errorAlert.innerHTML = "";
         }
 
+        function getFilteredRows() {
+            const q = filterInput.value.trim().toLowerCase();
+            return allRows.filter((row) => {
+                const isValid = (row.format_check || "").toLowerCase() === "valid";
+                if (activeFilter === "valid" && !isValid) return false;
+                if (activeFilter === "invalid" && isValid) return false;
+                if (q) {
+                    const hay = `${row.gstin} ${row.legal_name}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderTable() {
+            const filtered = getFilteredRows();
+            const total = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * PAGE_SIZE;
+            const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+            if (pageRows.length === 0) {
+                resultsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align:center; color: var(--text-subtle); padding: 24px;">
+                            No matching GSTIN records found.
+                        </td>
+                    </tr>`;
+            } else {
+                resultsTableBody.innerHTML = pageRows
+                    .map((row, idx) => {
+                        const validRow = (row.format_check || "").toLowerCase() === "valid";
+                        const nameDisplay = row.legal_name
+                            ? `<strong>${escapeHtml(row.legal_name)}</strong>`
+                            : `<span style="color: var(--text-subtle);">—</span>`;
+                        const copyButton = row.legal_name
+                            ? `<button type="button" class="row-copy-btn" data-copy="${escapeHtml(row.legal_name)}">Copy</button>`
+                            : `<span style="color: var(--text-subtle); font-size: 0.78rem;">—</span>`;
+
+                        return `
+                            <tr>
+                                <td style="color: var(--text-subtle);">${startIdx + idx + 1}</td>
+                                <td class="mono">${escapeHtml(row.gstin)}</td>
+                                <td>${nameDisplay}</td>
+                                <td><span class="badge ${validRow ? "valid" : "invalid"}">${escapeHtml(row.format_check)}</span></td>
+                                <td>${copyButton}</td>
+                            </tr>
+                        `;
+                    })
+                    .join("");
+            }
+
+            if (total > PAGE_SIZE) {
+                paginationBar.style.display = "flex";
+                const endIdx = Math.min(startIdx + PAGE_SIZE, total);
+                pageInfo.textContent = `Showing ${startIdx + 1}-${endIdx} of ${total}`;
+                prevPageBtn.disabled = currentPage <= 1;
+                nextPageBtn.disabled = currentPage >= totalPages;
+            } else {
+                paginationBar.style.display = "none";
+            }
+        }
+
         function renderResult(data, elapsedSec) {
+            allRows = Array.isArray(data.results) ? data.results : [];
+            currentPage = 1;
+            activeFilter = "all";
+            filterInput.value = "";
+            filterTabs.forEach((t) =>
+                t.classList.toggle("active", t.dataset.filter === "all")
+            );
+
+            const totalCount = data.total_count ?? allRows.length;
+            const validCount =
+                data.valid_count ??
+                allRows.filter((r) => (r.format_check || "").toLowerCase() === "valid").length;
+            const invalidCount = totalCount - validCount;
+
             resultCard.classList.add("active");
-            legalNameValue.textContent = data.legal_name || "Not available";
-            gstinMeta.textContent = data.gstin || "—";
-            durationMeta.textContent = `${elapsedSec}s`;
+            durationBadge.textContent = `Time: ${elapsedSec}s`;
 
-            const isValid = (data.format_check || "").toLowerCase() === "valid";
-            formatBadge.className = `badge ${isValid ? "valid" : "invalid"}`;
-            formatBadge.textContent = `Format: ${data.format_check || "Unknown"}`;
+            if (totalCount <= 1 && allRows.length === 1) {
+                singleHighlight.classList.add("active");
+                bulkToolbar.style.display = "none";
+                const primary = allRows[0];
+                legalNameValue.textContent = primary.legal_name || "Not available";
+                gstinMeta.textContent = primary.gstin || "—";
+                formatMeta.textContent = primary.format_check || "Unknown";
+                resultSummaryTitle.textContent = "GSTIN Lookup Result";
+                resultSummarySub.textContent = "Single GSTIN verified";
+            } else {
+                singleHighlight.classList.remove("active");
+                bulkToolbar.style.display = "flex";
+                resultSummaryTitle.textContent = `${validCount} of ${totalCount} GSTINs are valid`;
+                resultSummarySub.textContent =
+                    invalidCount > 0
+                        ? `${validCount} valid • ${invalidCount} invalid format`
+                        : "All entered GSTINs are valid";
+            }
 
-            const rows = Array.isArray(data.results) ? data.results : [];
-            resultsTableBody.innerHTML = rows
-                .map((row) => {
-                    const validRow = (row.format_check || "").toLowerCase() === "valid";
-                    return `
-            <tr>
-              <td class="mono">${escapeHtml(row.gstin)}</td>
-              <td><strong>${escapeHtml(row.legal_name)}</strong></td>
-              <td><span class="badge ${validRow ? "valid" : "invalid"}">${escapeHtml(row.format_check)}</span></td>
-            </tr>
-          `;
-                })
-                .join("");
+            // Update filter tab counts
+            filterTabs.forEach((tab) => {
+                const f = tab.dataset.filter;
+                if (f === "all") tab.textContent = `All (${totalCount})`;
+                if (f === "valid") tab.textContent = `Valid (${validCount})`;
+                if (f === "invalid") tab.textContent = `Invalid (${invalidCount})`;
+            });
+
+            renderTable();
         }
 
         gstinInput.addEventListener("input", () => {
@@ -590,11 +1047,68 @@
             if (pos !== null) {
                 gstinInput.setSelectionRange(pos, pos);
             }
+            updateInputStats();
+        });
+
+        clearBtn.addEventListener("click", () => {
+            gstinInput.value = "";
+            clearError();
+            resultCard.classList.remove("active");
+            updateInputStats();
+            gstinInput.focus();
+        });
+
+        startAgainBtn.addEventListener("click", () => {
+            resultCard.classList.remove("active");
+            gstinInput.focus();
+        });
+
+        filterInput.addEventListener("input", () => {
+            currentPage = 1;
+            renderTable();
+        });
+
+        filterTabs.forEach((tab) => {
+            tab.addEventListener("click", () => {
+                activeFilter = tab.dataset.filter;
+                currentPage = 1;
+                filterTabs.forEach((t) => t.classList.remove("active"));
+                tab.classList.add("active");
+                renderTable();
+            });
+        });
+
+        prevPageBtn.addEventListener("click", () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable();
+            }
+        });
+
+        nextPageBtn.addEventListener("click", () => {
+            const totalPages = Math.max(1, Math.ceil(getFilteredRows().length / PAGE_SIZE));
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderTable();
+            }
+        });
+
+        resultsTableBody.addEventListener("click", async (e) => {
+            const btn = e.target.closest(".row-copy-btn");
+            if (!btn) return;
+            const text = btn.getAttribute("data-copy") || "";
+            if (!text) return;
+            await navigator.clipboard.writeText(text);
+            const prev = btn.textContent;
+            btn.textContent = "Copied!";
+            setTimeout(() => {
+                btn.textContent = prev;
+            }, 1200);
         });
 
         copyBtn.addEventListener("click", async () => {
             const text = legalNameValue.textContent.trim();
-            if (!text || text === "—") return;
+            if (!text || text === "—" || text === "Not available") return;
             await navigator.clipboard.writeText(text);
             const prev = copyBtn.textContent;
             copyBtn.textContent = "Copied!";
@@ -603,24 +1117,63 @@
             }, 1400);
         });
 
+        copyValidBtn.addEventListener("click", async () => {
+            const rows = getFilteredRows();
+            if (!rows.length) return;
+            const lines = rows.map(
+                (r) => `${r.gstin}\t${r.legal_name || ""}\t${r.format_check}`
+            );
+            await navigator.clipboard.writeText(lines.join("\n"));
+            const prev = copyValidBtn.textContent;
+            copyValidBtn.textContent = "Copied!";
+            setTimeout(() => {
+                copyValidBtn.textContent = prev;
+            }, 1400);
+        });
+
+        exportCsvBtn.addEventListener("click", () => {
+            const rows = getFilteredRows();
+            if (!rows.length) return;
+            const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+            const header = ["GSTIN", "Legal Name", "Format Check"].join(",");
+            const body = rows.map((r) =>
+                [csvEscape(r.gstin), csvEscape(r.legal_name), csvEscape(r.format_check)].join(",")
+            );
+            const blob = new Blob([[header, ...body].join("\n")], {
+                type: "text/csv;charset=utf-8;",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `gstin-lookup-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
-            const rawGstin = gstinInput.value.trim().toUpperCase();
-            if (!rawGstin) {
-                showError("Please enter a GSTIN number.");
+            const parsed = parseInputTokens(gstinInput.value);
+            if (parsed.unique.length === 0) {
+                showError("Please enter at least one GSTIN number.");
+                return;
+            }
+            if (parsed.unique.length > 500) {
+                showError(
+                    `You entered <strong>${parsed.unique.length}</strong> unique GSTINs. Please enter up to <strong>500</strong> GSTINs at a time.`
+                );
                 return;
             }
 
             clearError();
             resultCard.classList.remove("active");
-            setLoading(true);
+            setLoading(true, parsed.unique.length);
             const startedAt = performance.now();
 
             try {
                 const response = await fetch(`${API_BASE}/api/lookup`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ gstin: rawGstin }),
+                    body: JSON.stringify({ gstins: parsed.unique }),
                 });
 
                 const payload = await response.json().catch(() => ({}));
@@ -643,7 +1196,7 @@
                 const msg = err?.message || "Unexpected error";
                 if (msg.includes("Failed to fetch") || msg.includes("NetworkError")) {
                     showError(
-                        `<strong>Cannot connect to FastAPI backend.</strong> Start it from the project folder:<br><code>.\\backend\\myenv\\Scripts\\uvicorn.exe main:app --app-dir backend --port 8000</code>`
+                        `<strong>Cannot connect to FastAPI backend on port ${BACKEND_PORT}.</strong> Start it on the server:<br><code>uvicorn main:app --app-dir backend --host 0.0.0.0 --port ${BACKEND_PORT}</code>`
                     );
                 } else {
                     showError(`<strong>Error:</strong> ${escapeHtml(msg)}`);
@@ -654,6 +1207,7 @@
             }
         });
 
+        updateInputStats();
         checkBackendHealth();
     </script>
 </body>

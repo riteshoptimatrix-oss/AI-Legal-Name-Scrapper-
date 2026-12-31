@@ -1,57 +1,60 @@
-# GSTIN Legal Name Search
+# GSTIN Legal Name Search (Single & Bulk)
 
-A full-stack GSTIN Legal Name lookup tool available in both **Python (FastAPI + Playwright)** and **PHP 7.4 (pure HTTP cURL, shared-hosting ready)**.
+A full-stack GSTIN Legal Name lookup tool powered by **Python (FastAPI + Playwright)** with a single & bulk web UI (`index.html`).
 
 ## Features
 
-- **Search-Only UI (`index.html` & `php74/index.html`):** Clean GSTIN input, Legal Name card with one-click copy, format check status, and response timer.
-- **Validation Error Reporting:** Validates 15-character GSTIN format and Mod-36 check digits (e.g., `"The check digit should be 2, not 9."`).
-- **Python Backend (`backend/`):** FastAPI + Playwright automation opening `https://my.gstzen.in/p/gstin-validator/home/free/`, dismissing popups, searching GSTINs, and scraping Legal Name.
-- **PHP 7.4 Backend (`php74/`):** Pure PHP 7.4 HTTP scraper using `cURL` (no Chrome binary, no Playwright, no `exec`/`shell_exec` required—works on shared Linux hosting).
+- **Single & Bulk Lookup (`index.html`):** Paste 1 GSTIN or up to 500 GSTINs (newline, comma, or space-separated).
+- **Live Client-Side Validation:** Instant Mod-36 check-digit & 15-character format counter (`pasted`, `unique & valid format`, `invalid format`).
+- **Results Table & Export:** Search/filter (`All`, `Valid`, `Invalid`), pagination, one-click copy, and CSV export.
+- **FastAPI + Playwright Backend (`backend/`):** Automates `https://my.gstzen.in/p/gstin-validator/home/free/` (with automatic HTTP fallback if Chromium is unavailable).
 
 ## Project Structure
 
 ```text
 GSTIN Scrapper/
 ├── backend/
-│   ├── main.py              # FastAPI server and API endpoints
-│   ├── scraper.py           # Playwright automation for GSTZen
+│   ├── main.py              # FastAPI server (default port 6141)
+│   ├── scraper.py           # Playwright + HTTP fallback scraper for GSTZen
 │   └── requirements.txt     # Python dependencies (fastapi, uvicorn, playwright)
-├── php74/
-│   ├── api.php              # PHP 7.4 JSON API endpoint
-│   ├── scraper.php          # Pure PHP 7.4 cURL scraper (shared-hosting safe)
-│   ├── router.php           # Built-in PHP server router
-│   ├── index.html           # PHP 7.4 search-only UI
-│   └── README.md            # PHP 7.4 deployment & API guide
-├── index.html               # FastAPI search-only UI
+├── index.html               # Single & Bulk frontend UI (configured for port 8980 -> 6141)
 ├── .gitignore
 └── README.md
 ```
 
-## Option 1: Run Python Backend (`backend/`)
+## Run Locally or on a Droplet
 
-```powershell
-python -m venv backend\myenv
-.\backend\myenv\Scripts\Activate.ps1
-pip install -r backend\requirements.txt
+### 1. Setup Python Environment
+
+```bash
+python3 -m venv backend/myenv
+source backend/myenv/bin/activate   # Windows: .\backend\myenv\Scripts\Activate.ps1
+pip install -r backend/requirements.txt
 playwright install chromium
-.\backend\myenv\Scripts\python.exe -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
+### 2. Start Backend on Port `6141`
 
-## Option 2: Run PHP 7.4 Backend (`php74/`)
-
-Works on shared Linux hosting (upload `php74/` directly) or locally via PHP built-in server:
-
-```powershell
-php -S 127.0.0.1:8001 -t php74 php74/router.php
+```bash
+uvicorn main:app --app-dir backend --host 0.0.0.0 --port 6141
 ```
 
-Open [http://127.0.0.1:8001/](http://127.0.0.1:8001/).
+### 3. Start Frontend on Port `8980`
+
+From the project root folder:
+
+```bash
+python3 -m http.server 8980 --bind 0.0.0.0
+```
+
+Open `http://<YOUR_SERVER_IP>:8980/` (or `http://127.0.0.1:8980/` locally).
+The frontend automatically connects to `<YOUR_SERVER_IP>:6141`.
 
 ## API Reference
 
-- `GET /health` (Python) or `GET /api.php?action=health` (PHP)
-- `POST /api/lookup` (Python) or `POST /api.php` (PHP) with JSON `{"gstin": "24AAXFT8617P1Z2"}`
-- `GET /api/lookup?gstin=24AAXFT8617P1Z2` (Python) or `GET /api.php?gstin=24AAXFT8617P1Z2` (PHP)
+- `GET /health`
+- `POST /api/lookup` (or `POST /api/bulk-lookup`) with:
+  - Single: `{"gstin": "24AAXFT8617P1Z2"}`
+  - Bulk string: `{"gstin": "09AAHFG2355H1ZD\n24AAXFT8617P1Z2"}`
+  - Bulk array: `{"gstins": ["09AAHFG2355H1ZD", "24AAXFT8617P1Z2"]}`
+- `GET /api/lookup?gstin=09AAHFG2355H1ZD,24AAXFT8617P1Z2`

@@ -1,54 +1,65 @@
-"""FastAPI server exposing GSTIN lookup endpoints powered by Playwright."""
+"""FastAPI server exposing single and bulk GSTIN lookup endpoints."""
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
+import uvicorn
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from scraper import lookup_gstin
+from scraper import lookup_gstin, parse_gstin_list
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 INDEX_HTML_PATH = BASE_DIR / "index.html"
 
 app = FastAPI(
     title="GSTIN Legal Name Scraper API",
-    description="Scrapes Legal Name from GSTZen public GSTIN validator using Playwright.",
-    version="1.0.0",
+    description="Scrapes Legal Name for single or bulk GSTINs from GSTZen using Playwright.",
+    version="2.0.0",
 )
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
 class LookupRequest(BaseModel):
-    """Request body for GSTIN lookup."""
+    """Request body for single or bulk GSTIN lookup."""
 
-    gstin: str = Field(..., min_length=1, description="15-character GSTIN (or list)")
+    gstin: str | None = Field(
+        default=None,
+        description="Single 15-character GSTIN or newline/comma-separated list",
+    )
+    gstins: list[str] | None = Field(
+        default=None,
+        description="Optional list of GSTIN strings for bulk lookup",
+    )
     headless: bool | None = Field(
         default=None,
         description="Optional override for browser headless mode",
     )
 
 
-async def _execute_lookup(gstin: str, headless: bool | None = None) -> dict[str, Any]:
+async def _execute_lookup(
+    gstin_input: str | list[str], headless: bool | None = None
+) -> dict[str, Any]:
     """Run synchronous Playwright scraper safely inside a worker thread."""
-    cleaned = gstin.strip()
-    if not cleaned:
+    tokens = parse_gstin_list(gstin_input)
+    if not tokens:
         raise HTTPException(status_code=400, detail="GSTIN cannot be empty.")
 
     try:
-        return await run_in_threadpool(lookup_gstin, cleaned, headless)
+        return await run_in_threadpool(lookup_gstin, tokens, headless)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
@@ -74,14 +85,28 @@ def health_check() -> dict[str, str]:
 
 @app.post("/api/lookup")
 async def lookup_post(payload: LookupRequest) -> dict[str, Any]:
-    """Look up GSTIN legal name via POST JSON payload."""
-    return await _execute_lookup(payload.gstin, payload.headless)
+    """Look up single or bulk GSTIN legal names via POST JSON payload."""
+    raw_input: str | list[str] = payload.gstins if payload.gstins else (payload.gstin or "")
+    return await _execute_lookup(raw_input, payload.headless)
+
+
+@app.post("/api/bulk-lookup")
+async def bulk_lookup_post(payload: LookupRequest) -> dict[str, Any]:
+    """Alias endpoint for bulk GSTIN lookup."""
+    raw_input: str | list[str] = payload.gstins if payload.gstins else (payload.gstin or "")
+    return await _execute_lookup(raw_input, payload.headless)
 
 
 @app.get("/api/lookup")
 async def lookup_get(
-    gstin: str = Query(..., min_length=1, description="15-character GSTIN"),
+    gstin: str = Query(..., min_length=1, description="Single or comma/newline-separated GSTINs"),
     headless: bool | None = Query(default=None),
 ) -> dict[str, Any]:
-    """Look up GSTIN legal name via GET query parameter."""
+    """Look up GSTIN legal name(s) via GET query parameter."""
     return await _execute_lookup(gstin, headless)
+
+
+if __name__ == "__main__":
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "6141"))
+    uvicorn.run("main:app", host=host, port=port)
