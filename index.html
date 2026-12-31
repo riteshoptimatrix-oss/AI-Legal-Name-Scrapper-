@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="data:," />
-    <title>GSTIN Legal Name Search — Single &amp; Bulk</title>
+    <link rel="icon" type="image/png" href="logo_mark.png" />
+    <title>OptiMatrix — GSTIN Legal Name Search</title>
     <style>
         :root {
-            --bg: #f4f6fb;
+            --bg: #f6f8fc;
             --surface: #ffffff;
             --surface-muted: #f8fafc;
             --border: #e2e8f0;
@@ -16,20 +16,31 @@
             --text: #0f172a;
             --text-muted: #475569;
             --text-subtle: #64748b;
-            --primary: #1d4ed8;
-            --primary-hover: #1e40af;
+
+            /* OptiMatrix Brand Palette (from 5-petal logo + wordmark) */
+            --brand-blue: #1d4ed8;
+            --brand-cyan: #0284c7;
+            --brand-amber: #f59e0b;
+            --brand-lime: #a3be1e;
+            --brand-magenta: #db2777;
+            --brand-crimson: #c62828;
+            --brand-crimson-hover: #a61d1d;
+            --brand-spectrum: linear-gradient(90deg, #1d4ed8 0%, #0284c7 22%, #f59e0b 46%, #a3be1e 66%, #db2777 84%, #c62828 100%);
+
+            --primary: #0f172a;
+            --primary-hover: #1e293b;
             --primary-soft: #eff6ff;
+
             --success-bg: #ecfdf5;
             --success-border: #a7f3d0;
             --success-text: #065f46;
             --error-bg: #fef2f2;
             --error-border: #fecaca;
             --error-text: #991b1b;
-            --warn-bg: #fffbeb;
-            --warn-border: #fde68a;
-            --warn-text: #92400e;
-            --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
-            --radius: 14px;
+
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.12);
+            --radius: 16px;
         }
 
         * {
@@ -38,55 +49,97 @@
 
         body {
             margin: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background:
-                radial-gradient(circle at top right, #dbeafe 0%, transparent 40%),
-                radial-gradient(circle at bottom left, #e0e7ff 0%, transparent 35%),
+                radial-gradient(circle at 88% 6%, rgba(2, 132, 199, 0.09) 0%, transparent 34%),
+                radial-gradient(circle at 12% 14%, rgba(219, 39, 119, 0.06) 0%, transparent 32%),
+                radial-gradient(circle at 50% 96%, rgba(245, 158, 11, 0.06) 0%, transparent 38%),
                 var(--bg);
             color: var(--text);
             min-height: 100vh;
             line-height: 1.5;
-            padding: 32px 16px 56px;
+            display: flex;
+            flex-direction: column;
         }
 
-        .container {
-            max-width: 920px;
+        /* Top OptiMatrix Spectrum Bar */
+        .brand-ribbon {
+            height: 4px;
+            width: 100%;
+            background: var(--brand-spectrum);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        /* Top Navigation Bar */
+        .topbar {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 4px;
+            z-index: 40;
+        }
+
+        .topbar-inner {
+            max-width: 980px;
             margin: 0 auto;
-        }
-
-        .header {
+            padding: 12px 20px;
             display: flex;
             flex-wrap: wrap;
-            align-items: flex-start;
+            align-items: center;
             justify-content: space-between;
             gap: 12px;
-            margin-bottom: 22px;
         }
 
-        .title-group h1 {
-            margin: 0 0 6px;
-            font-size: 1.85rem;
-            font-weight: 750;
-            letter-spacing: -0.02em;
+        .brand-lockup {
+            display: flex;
+            align-items: center;
+            gap: 14px;
         }
 
-        .title-group p {
-            margin: 0;
-            color: var(--text-muted);
-            font-size: 0.95rem;
+        .brand-logo {
+            height: 38px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        .brand-divider {
+            width: 1px;
+            height: 26px;
+            background: var(--border-strong);
+        }
+
+        .app-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            background: #fef2f2;
+            color: var(--brand-crimson);
+            border: 1px solid #fecaca;
         }
 
         .status-pill {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 12px;
+            padding: 6px 13px;
             border-radius: 999px;
             font-size: 0.8rem;
             font-weight: 600;
             border: 1px solid var(--border);
             background: var(--surface);
             color: var(--text-muted);
+            box-shadow: var(--shadow-sm);
         }
 
         .status-dot {
@@ -104,6 +157,7 @@
 
         .status-pill.online .status-dot {
             background: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
         }
 
         .status-pill.offline {
@@ -116,13 +170,57 @@
             background: #ef4444;
         }
 
+        /* Main Layout */
+        .container {
+            width: 100%;
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 30px 20px 48px;
+            flex: 1;
+        }
+
+        .hero {
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            margin: 0 0 6px;
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text);
+        }
+
+        .hero h1 span {
+            color: var(--brand-crimson);
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.96rem;
+        }
+
         .card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
             box-shadow: var(--shadow);
             padding: 24px;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-accent::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--brand-spectrum);
+            opacity: 0.9;
         }
 
         .field-label {
@@ -131,39 +229,40 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-bottom: 8px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin-bottom: 10px;
             color: var(--text);
         }
 
         .field-hint {
             font-size: 0.8rem;
-            font-weight: 400;
+            font-weight: 500;
             color: var(--text-subtle);
         }
 
         .gstin-textarea {
             width: 100%;
-            min-height: 126px;
-            padding: 14px 16px;
+            min-height: 132px;
+            padding: 15px 16px;
             border: 1.5px solid var(--border-strong);
-            border-radius: 10px;
+            border-radius: 12px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 0.98rem;
-            line-height: 1.55;
+            line-height: 1.6;
             letter-spacing: 0.04em;
             text-transform: uppercase;
             color: var(--text);
-            background: var(--surface);
+            background: #fcfdff;
             resize: vertical;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
         }
 
         .gstin-textarea:focus {
             outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+            background: var(--surface);
+            border-color: var(--brand-blue);
+            box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
         }
 
         .gstin-textarea::placeholder {
@@ -172,44 +271,35 @@
             color: #94a3b8;
         }
 
-        .input-footer {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-top: 12px;
-        }
-
-        .input-meta-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
         .stats-bar {
             display: none;
             flex-wrap: wrap;
-            gap: 20px;
-            padding: 12px 0 4px;
+            gap: 14px;
+            padding: 14px 0 2px;
             margin-top: 12px;
-            border-top: 1px solid var(--border);
+            border-top: 1px dashed var(--border);
         }
 
         .stats-bar.active {
             display: flex;
         }
 
-        .stat-block {
-            display: flex;
-            flex-direction: column;
+        .stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            font-size: 0.82rem;
+            color: var(--text-muted);
         }
 
         .stat-num {
-            font-size: 1.2rem;
-            font-weight: 750;
-            line-height: 1.2;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text);
         }
 
         .stat-num.valid {
@@ -217,12 +307,23 @@
         }
 
         .stat-num.invalid {
-            color: #dc2626;
+            color: var(--brand-crimson);
         }
 
-        .stat-label {
-            font-size: 0.78rem;
-            color: var(--text-subtle);
+        .input-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .input-meta-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .btn-primary {
@@ -230,20 +331,22 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            padding: 12px 22px;
+            padding: 12px 24px;
             border: none;
-            border-radius: 10px;
-            background: var(--primary);
+            border-radius: 11px;
+            background: linear-gradient(135deg, #c62828 0%, #991b1b 100%);
             color: #ffffff;
             font-size: 0.94rem;
-            font-weight: 600;
+            font-weight: 650;
             cursor: pointer;
-            transition: background 0.15s ease, transform 0.08s ease;
+            box-shadow: 0 6px 18px -6px rgba(198, 40, 40, 0.5);
+            transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
             white-space: nowrap;
         }
 
         .btn-primary:hover:not(:disabled) {
-            background: var(--primary-hover);
+            filter: brightness(1.06);
+            box-shadow: 0 8px 22px -6px rgba(198, 40, 40, 0.6);
         }
 
         .btn-primary:active:not(:disabled) {
@@ -253,6 +356,7 @@
         .btn-primary:disabled {
             opacity: 0.6;
             cursor: not-allowed;
+            box-shadow: none;
         }
 
         .btn-secondary {
@@ -261,7 +365,7 @@
             justify-content: center;
             gap: 6px;
             padding: 8px 14px;
-            border-radius: 8px;
+            border-radius: 9px;
             border: 1px solid var(--border-strong);
             background: var(--surface);
             color: var(--text);
@@ -269,10 +373,12 @@
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
+            transition: background 0.15s ease, border-color 0.15s ease;
         }
 
         .btn-secondary:hover:not(:disabled) {
             background: var(--surface-muted);
+            border-color: #94a3b8;
         }
 
         .btn-secondary:disabled {
@@ -280,19 +386,39 @@
             cursor: not-allowed;
         }
 
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            background: var(--primary-soft);
+            color: var(--brand-blue);
+            font-size: 0.83rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            background: #dbeafe;
+        }
+
         .btn-export {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 8px 14px;
+            padding: 8px 15px;
             border: none;
-            border-radius: 8px;
+            border-radius: 9px;
             background: #059669;
             color: #ffffff;
             font-size: 0.84rem;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
+            box-shadow: 0 4px 12px -4px rgba(5, 150, 105, 0.45);
         }
 
         .btn-export:hover:not(:disabled) {
@@ -305,11 +431,12 @@
             gap: 12px;
             margin-top: 16px;
             padding: 14px 16px;
-            border-radius: 10px;
+            border-radius: 11px;
             background: var(--primary-soft);
             border: 1px solid #bfdbfe;
             color: #1e3a8a;
             font-size: 0.9rem;
+            font-weight: 500;
         }
 
         .loader-box.active {
@@ -320,9 +447,9 @@
             width: 18px;
             height: 18px;
             border: 2.5px solid #bfdbfe;
-            border-top-color: var(--primary);
+            border-top-color: var(--brand-blue);
             border-radius: 50%;
-            animation: spin 0.75s linear infinite;
+            animation: spin 0.7s linear infinite;
             flex-shrink: 0;
         }
 
@@ -336,7 +463,7 @@
             display: none;
             margin-top: 16px;
             padding: 14px 16px;
-            border-radius: 10px;
+            border-radius: 11px;
             font-size: 0.92rem;
         }
 
@@ -348,12 +475,6 @@
             background: var(--error-bg);
             border: 1px solid var(--error-border);
             color: var(--error-text);
-        }
-
-        .alert.warn {
-            background: var(--warn-bg);
-            border: 1px solid var(--warn-border);
-            color: var(--warn-text);
         }
 
         .alert code {
@@ -380,20 +501,20 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding-bottom: 14px;
+            padding-bottom: 16px;
             border-bottom: 1px solid var(--border);
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
         .result-summary-title {
-            font-size: 1.05rem;
-            font-weight: 700;
+            font-size: 1.12rem;
+            font-weight: 750;
             color: var(--text);
             margin: 0;
         }
 
         .result-summary-sub {
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             color: var(--text-subtle);
             margin-top: 2px;
         }
@@ -444,26 +565,39 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            padding: 16px 18px;
-            border-radius: 10px;
-            background: var(--surface-muted);
-            border: 1px solid var(--border);
+            gap: 14px;
+            padding: 18px 20px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            border: 1px solid #dbeafe;
             margin-bottom: 14px;
         }
 
+        .legal-name-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .legal-name-mark {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
         .legal-name-label {
-            font-size: 0.78rem;
-            font-weight: 600;
+            font-size: 0.74rem;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-subtle);
-            margin-bottom: 4px;
+            letter-spacing: 0.06em;
+            color: var(--brand-blue);
+            margin-bottom: 3px;
         }
 
         .legal-name-value {
-            font-size: 1.3rem;
-            font-weight: 750;
+            font-size: 1.32rem;
+            font-weight: 800;
             color: var(--text);
             word-break: break-word;
         }
@@ -475,10 +609,10 @@
         }
 
         .meta-item {
-            padding: 10px 12px;
-            border-radius: 8px;
+            padding: 11px 14px;
+            border-radius: 10px;
             border: 1px solid var(--border);
-            background: #ffffff;
+            background: var(--surface);
         }
 
         .meta-item .k {
@@ -488,8 +622,8 @@
         }
 
         .meta-item .v {
-            font-size: 0.9rem;
-            font-weight: 600;
+            font-size: 0.92rem;
+            font-weight: 650;
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
             word-break: break-all;
         }
@@ -513,29 +647,34 @@
         .filter-input {
             padding: 8px 12px;
             border: 1px solid var(--border-strong);
-            border-radius: 8px;
+            border-radius: 9px;
             font-size: 0.86rem;
-            min-width: 220px;
+            min-width: 240px;
             color: var(--text);
+            background: var(--surface);
         }
 
         .filter-input:focus {
             outline: none;
-            border-color: var(--primary);
+            border-color: var(--brand-blue);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
         }
 
         .filter-tabs {
             display: inline-flex;
             border: 1px solid var(--border);
-            border-radius: 8px;
+            border-radius: 9px;
             overflow: hidden;
             background: var(--surface-muted);
+            padding: 2px;
+            gap: 2px;
         }
 
         .filter-tab {
             border: none;
             background: transparent;
-            padding: 7px 12px;
+            padding: 6px 12px;
+            border-radius: 7px;
             font-size: 0.82rem;
             font-weight: 600;
             color: var(--text-muted);
@@ -545,34 +684,40 @@
         .filter-tab.active {
             background: var(--surface);
             color: var(--text);
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+            box-shadow: var(--shadow-sm);
         }
 
         .table-wrap {
             overflow-x: auto;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.88rem;
+            font-size: 0.89rem;
         }
 
         th,
         td {
             text-align: left;
-            padding: 11px 14px;
+            padding: 12px 14px;
             border-bottom: 1px solid var(--border);
         }
 
         th {
             background: var(--surface-muted);
-            font-weight: 600;
+            font-weight: 700;
             color: var(--text-muted);
-            font-size: 0.8rem;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
             white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
         }
 
         tr:last-child td {
@@ -584,8 +729,8 @@
         }
 
         .row-copy-btn {
-            padding: 4px 10px;
-            border-radius: 6px;
+            padding: 5px 11px;
+            border-radius: 7px;
             border: 1px solid var(--border-strong);
             background: var(--surface);
             font-size: 0.76rem;
@@ -595,8 +740,9 @@
         }
 
         .row-copy-btn:hover {
-            background: var(--surface-muted);
-            color: var(--text);
+            background: var(--primary-soft);
+            border-color: #93c5fd;
+            color: var(--brand-blue);
         }
 
         .pagination {
@@ -613,52 +759,106 @@
             display: flex;
             gap: 8px;
         }
+
+        /* Footer */
+        .footer {
+            max-width: 980px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px 20px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.82rem;
+            color: var(--text-subtle);
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .footer-brand img {
+            height: 20px;
+            width: auto;
+        }
+
+        @media (max-width: 640px) {
+            .brand-divider {
+                display: none;
+            }
+            .hero h1 {
+                font-size: 1.5rem;
+            }
+            .card {
+                padding: 18px;
+            }
+            .filter-input {
+                min-width: 100%;
+            }
+        }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <header class="header">
-            <div class="title-group">
-                <h1>GSTIN Legal Name Search</h1>
-                <p>Look up Legal Name for a single GSTIN or a bulk list (up to 500 at once)</p>
+    <div class="brand-ribbon" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand-lockup">
+                <img src="logo.png" alt="OptiMatrix — Turns idea into Reality" class="brand-logo" />
+                <span class="brand-divider"></span>
+                <span class="app-tag">GSTIN Lookup</span>
             </div>
             <div id="backendStatus" class="status-pill" title="Backend connection status">
                 <span class="status-dot"></span>
                 <span id="backendStatusText">Checking backend...</span>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <section class="card">
+    <main class="container">
+        <section class="hero">
+            <h1>GSTIN <span>Legal Name</span> Intelligence</h1>
+            <p>Verify a single GSTIN or paste a bulk list (up to 500 at once) to fetch registered Legal Names.</p>
+        </section>
+
+        <section class="card card-accent">
             <form id="lookupForm">
                 <label class="field-label" for="gstinInput">
                     <span>Paste your GSTINs</span>
-                    <span class="field-hint">Single or bulk • one per line, or separated by commas / spaces (up to 500)</span>
+                    <span class="field-hint">One per line, or separated by commas / spaces • Up to 500 at once</span>
                 </label>
 
                 <textarea id="gstinInput" class="gstin-textarea"
-                    placeholder="29AAFCC9980MZZT&#10;24AAXFT8617P1Z2&#10;...single GSTIN, or paste multiple one per line or separated by commas"
+                    placeholder="09AAHFG2355H1ZD&#10;24AAXFT8617P1Z2&#10;...paste a single GSTIN or a bulk list separated by newlines or commas"
                     autocomplete="off" spellcheck="false"></textarea>
 
                 <div id="statsBar" class="stats-bar">
-                    <div class="stat-block">
+                    <div class="stat-pill">
                         <span id="statPasted" class="stat-num">0</span>
-                        <span class="stat-label">pasted</span>
+                        <span>pasted</span>
                     </div>
-                    <div class="stat-block">
+                    <div class="stat-pill">
                         <span id="statUniqueValid" class="stat-num valid">0</span>
-                        <span class="stat-label">unique &amp; valid format</span>
+                        <span>unique &amp; valid format</span>
                     </div>
-                    <div id="statInvalidBlock" class="stat-block" style="display: none;">
+                    <div id="statInvalidBlock" class="stat-pill" style="display: none;">
                         <span id="statInvalid" class="stat-num invalid">0</span>
-                        <span class="stat-label">invalid format</span>
+                        <span>invalid format</span>
                     </div>
                 </div>
 
                 <div class="input-footer">
                     <div class="input-meta-left">
                         <button id="clearBtn" class="btn-secondary" type="button">Clear</button>
-                        <span class="field-hint">Supports 1 to 500 GSTINs per lookup</span>
+                        <button id="sampleBtn" class="btn-ghost" type="button">Try Sample</button>
                     </div>
                     <button id="submitBtn" class="btn-primary" type="submit">
                         Look up details
@@ -690,9 +890,12 @@
 
             <div id="singleHighlight" class="single-highlight">
                 <div class="legal-name-box">
-                    <div>
-                        <div class="legal-name-label">Legal Name</div>
-                        <div id="legalNameValue" class="legal-name-value">—</div>
+                    <div class="legal-name-left">
+                        <img src="logo_mark.png" alt="" class="legal-name-mark" />
+                        <div>
+                            <div class="legal-name-label">Registered Legal Name</div>
+                            <div id="legalNameValue" class="legal-name-value">—</div>
+                        </div>
                     </div>
                     <button id="copyBtn" class="btn-secondary" type="button">Copy Name</button>
                 </div>
@@ -744,7 +947,15 @@
                 </div>
             </div>
         </section>
-    </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-brand">
+            <img src="logo_mark.png" alt="OptiMatrix" />
+            <span>OptiMatrix • Turns idea into Reality</span>
+        </div>
+        <span>Single &amp; Bulk GSTIN Lookup • FastAPI + Playwright</span>
+    </footer>
 
     <script>
         const BACKEND_PORT = "6141";
@@ -768,6 +979,7 @@
         const form = document.getElementById("lookupForm");
         const gstinInput = document.getElementById("gstinInput");
         const clearBtn = document.getElementById("clearBtn");
+        const sampleBtn = document.getElementById("sampleBtn");
         const submitBtn = document.getElementById("submitBtn");
         const statsBar = document.getElementById("statsBar");
         const statPasted = document.getElementById("statPasted");
@@ -873,7 +1085,7 @@
             statUniqueValid.textContent = parsed.validUnique.length;
 
             if (parsed.invalidUnique.length > 0) {
-                statInvalidBlock.style.display = "flex";
+                statInvalidBlock.style.display = "inline-flex";
                 statInvalid.textContent = parsed.invalidUnique.length;
             } else {
                 statInvalidBlock.style.display = "none";
@@ -890,16 +1102,17 @@
                 const res = await fetch(`${API_BASE}/health`);
                 if (!res.ok) throw new Error("Unhealthy");
                 backendStatus.className = "status-pill online";
-                backendStatusText.textContent = `Backend: Online (:${BACKEND_PORT})`;
+                backendStatusText.textContent = `Backend Online (:${BACKEND_PORT})`;
             } catch {
                 backendStatus.className = "status-pill offline";
-                backendStatusText.textContent = `Backend: Offline (port ${BACKEND_PORT})`;
+                backendStatusText.textContent = `Backend Offline (:${BACKEND_PORT})`;
             }
         }
 
         function setLoading(isLoading, count = 1) {
             submitBtn.disabled = isLoading;
             clearBtn.disabled = isLoading;
+            sampleBtn.disabled = isLoading;
             if (isLoading) {
                 const start = Date.now();
                 const label =
@@ -955,7 +1168,7 @@
             if (pageRows.length === 0) {
                 resultsTableBody.innerHTML = `
                     <tr>
-                        <td colspan="5" style="text-align:center; color: var(--text-subtle); padding: 24px;">
+                        <td colspan="5" style="text-align:center; color: var(--text-subtle); padding: 26px;">
                             No matching GSTIN records found.
                         </td>
                     </tr>`;
@@ -1031,7 +1244,6 @@
                         : "All entered GSTINs are valid";
             }
 
-            // Update filter tab counts
             filterTabs.forEach((tab) => {
                 const f = tab.dataset.filter;
                 if (f === "all") tab.textContent = `All (${totalCount})`;
@@ -1055,6 +1267,13 @@
             gstinInput.value = "";
             clearError();
             resultCard.classList.remove("active");
+            updateInputStats();
+            gstinInput.focus();
+        });
+
+        sampleBtn.addEventListener("click", () => {
+            gstinInput.value = "09AAHFG2355H1ZD\n24AAXFT8617P1Z2";
+            clearError();
             updateInputStats();
             gstinInput.focus();
         });
@@ -1146,7 +1365,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `gstin-lookup-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.download = `optimatrix-gstin-lookup-${new Date().toISOString().slice(0, 10)}.csv`;
             a.click();
             URL.revokeObjectURL(url);
         });

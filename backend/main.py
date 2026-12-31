@@ -77,6 +77,24 @@ def serve_frontend() -> FileResponse:
     return FileResponse(INDEX_HTML_PATH)
 
 
+@app.get("/logo.png", include_in_schema=False)
+def serve_logo() -> FileResponse:
+    """Serve the full OptiMatrix logo."""
+    logo_file = BASE_DIR / "logo.png"
+    if not logo_file.exists():
+        raise HTTPException(status_code=404, detail="logo.png not found.")
+    return FileResponse(logo_file)
+
+
+@app.get("/logo_mark.png", include_in_schema=False)
+def serve_logo_mark() -> FileResponse:
+    """Serve the OptiMatrix icon mark."""
+    mark_file = BASE_DIR / "logo_mark.png"
+    if not mark_file.exists():
+        raise HTTPException(status_code=404, detail="logo_mark.png not found.")
+    return FileResponse(mark_file)
+
+
 @app.get("/health")
 def health_check() -> dict[str, str]:
     """Simple health probe for the frontend status indicator."""
